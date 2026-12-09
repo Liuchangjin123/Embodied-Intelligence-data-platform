@@ -23,5 +23,7 @@ Thumbs.db
 .vscode/
 .idea/
 
-# 本地推送脚本不入库
+# 脚本不入库
 push_git.bat
+start_server.bat
+stop_server.bat
