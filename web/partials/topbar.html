@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M6.5 17.5 17.5 6.5"></path>
+      </svg>
+    </div>
+    <span class="brand-name">数据平台</span>
+  </div>
+
+  <div class="user-area">
+    <button type="button" class="user-chip" id="user-chip" aria-haspopup="true" aria-expanded="false">
+      <span class="avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="3.6"></circle>
+          <path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"></path>
+        </svg>
+      </span>
+      <span class="user-email">{{ user.email|default:user.username }}</span>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6"></path>
+      </svg>
+    </button>
+    <div class="user-dropdown" id="user-dropdown" hidden>
+      <button type="button" class="dropdown-item" id="btn-change-pwd">修改密码</button>
+      <button type="button" class="dropdown-item" id="btn-logout">退出登录</button>
+    </div>
+  </div>
+</header>

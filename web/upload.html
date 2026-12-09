@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>上传 - 数据平台</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=19">
+  <link rel="stylesheet" href="{% static 'css/dataset.css' %}?v=16">
+  <link rel="stylesheet" href="{% static 'css/upload.css' %}?v=2">
+</head>
+<body>
+  {% include "partials/topbar.html" %}
+
+  <div class="layout">
+    {% include "partials/sidebar.html" with active="upload" %}
+
+    <main class="content">
+      <section class="panel">
+        <div class="project-bar">
+          <span class="project-label">选择项目：</span>
+          <div class="project-tags" id="project-tags">
+            <button type="button" class="project-tag active" data-project="all">全部项目</button>
+          </div>
+          <span class="project-label" style="margin-left:16px">采集任务：</span>
+          <select class="filter-select" id="collect-task-select" style="width:220px">
+            <option value="">不关联</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="upload-types" aria-label="上传类型">
+        <button type="button" class="type-card card-mcap active" data-mode="mcap">
+          <div class="type-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+              <path d="M14 3v5h5"></path>
+            </svg>
+          </div>
+          <h3>MCAP 文件</h3>
+          <p>MCAP推荐用于机器人的多模态数据</p>
+        </button>
+
+        <button type="button" class="type-card card-lerobot" data-mode="lerobot">
+          <div class="type-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7c0-1.1.9-2 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path>
+            </svg>
+          </div>
+          <h3>LeRobot 文件夹</h3>
+          <p>最主流的机器人学习数据集格式</p>
+        </button>
+
+        <button type="button" class="type-card card-batch" data-mode="batch">
+          <div class="type-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12"></path>
+              <path d="m7 10 5 5 5-5"></path>
+              <path d="M5 21h14"></path>
+            </svg>
+          </div>
+          <h3>批量自动上传</h3>
+          <p>自动上传指定本地文件到平台</p>
+        </button>
+
+        <button type="button" class="type-card card-cloud" data-mode="cloud">
+          <div class="type-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 18a4 4 0 0 1 .6-8 5.5 5.5 0 0 1 10.6 1.6A3.5 3.5 0 0 1 17.5 18z"></path>
+            </svg>
+          </div>
+          <h3>从云端导入</h3>
+          <p>从对象存储扫描并导入数据到平台</p>
+        </button>
+      </section>
+
+      <section class="panel upload-panel">
+        <h3 class="panel-title">选择上传文件</h3>
+        <div class="picker-row">
+          <button type="button" class="btn-primary" id="btn-pick">选择文件</button>
+          <span class="picker-hint" id="picker-hint">未选择文件</span>
+          <input type="file" id="file-mcap" accept=".mcap" multiple hidden>
+          <input type="file" id="file-lerobot" webkitdirectory multiple hidden>
+        </div>
+        <div class="picked-list" id="picked-list"></div>
+        <div class="picker-actions">
+          <button type="button" class="btn-primary" id="btn-upload" disabled>开始上传</button>
+          <button type="button" class="btn-outline" id="btn-clear-picked" disabled>清空</button>
+        </div>
+      </section>
+
+      <section class="panel table-panel">
+        <h3 class="panel-title upload-records-title">上传记录 <span class="records-hint">仅显示本次登录的上传记录</span></h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="col-name">上传文件</th>
+                <th>大小</th>
+                <th class="col-progress">上传进度</th>
+                <th>上传结果</th>
+                <th>时间</th>
+              </tr>
+            </thead>
+            <tbody id="upload-tbody">
+              <tr class="empty-row">
+                <td colspan="5">
+                  <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 16V4"></path>
+                      <path d="m7 9 5-5 5 5"></path>
+                      <path d="M5 20h14"></path>
+                    </svg>
+                    <p>暂无上传记录</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  {% include "partials/pwd-modal.html" %}
+
+  <script src="{% static 'js/app.js' %}?v=16"></script>
+  <script src="{% static 'js/upload.js' %}?v=14"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户管理 - 数据平台</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=19">
+  <link rel="stylesheet" href="{% static 'css/dataset.css' %}?v=15">
+  <link rel="stylesheet" href="{% static 'css/settings.css' %}?v=9">
+</head>
+<body>
+  {% include "partials/topbar.html" %}
+
+  <div class="layout">
+    {% include "partials/sidebar.html" with active="settings" sub="users" %}
+
+    <main class="content">
+      <!-- 角色筛选标签 -->
+      <div class="proj-tabs" id="role-tabs">
+        <button type="button" class="proj-tab active" data-role="">全部用户</button>
+        <button type="button" class="proj-tab" data-role="guest">访客</button>
+        <button type="button" class="proj-tab" data-role="collector">采集员</button>
+        <button type="button" class="proj-tab" data-role="labeler">标注员</button>
+        <button type="button" class="proj-tab" data-role="reviewer">审核员</button>
+        <button type="button" class="proj-tab" data-role="manager">项目经理</button>
+      </div>
+
+      <!-- 检索与操作栏 -->
+      <div class="proj-toolbar">
+        <input type="text" class="filter-input" id="user-search" placeholder="搜索用户名" autocomplete="off">
+        <div class="proj-toolbar-right">
+          <button type="button" class="btn-batch" id="btn-batch-delete" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"></path></svg>
+            批量删除
+          </button>
+          <button type="button" class="btn-create-proj" id="btn-create-user">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+            创建用户
+          </button>
+        </div>
+      </div>
+
+      <!-- 成员表格 -->
+      <section class="panel table-panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="col-check"><input type="checkbox" id="user-check-all" aria-label="全选"></th>
+                <th>用户名</th>
+                <th>角色</th>
+                <th>所属项目</th>
+                <th>创建时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="user-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 创建/编辑用户弹窗 -->
+  <div class="modal-mask" id="user-modal" hidden>
+    <div class="modal-box proj-modal-box">
+      <div class="modal-head">
+        <h3 id="user-modal-title">创建用户</h3>
+        <button type="button" class="modal-x" id="user-modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="user-form-row">
+          <label>用户名 <em>*</em></label>
+          <input type="text" id="user-name" autocomplete="off" placeholder="登录用户名">
+        </div>
+        <div class="user-form-row">
+          <label>角色 <em>*</em></label>
+          <select class="filter-select" id="user-role">
+            <option value="guest">访客</option>
+            <option value="collector">采集员</option>
+            <option value="labeler">标注员</option>
+            <option value="reviewer">审核员（质检员）</option>
+            <option value="manager">项目经理</option>
+          </select>
+        </div>
+        <div class="user-form-row">
+          <label>所属项目 <em>*</em></label>
+          <div class="user-projects" id="user-projects"></div>
+          <div class="pin-desc">可多选；选择「项目经理」时无需选择项目</div>
+        </div>
+        <div class="user-form-row">
+          <label>密码</label>
+          <input type="text" id="user-password" value="12345678" autocomplete="off">
+        </div>
+        <div class="field-err" id="user-error" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-cancel" id="user-cancel">取消</button>
+        <button type="button" class="btn-confirm" id="user-save">创建用户</button>
+      </div>
+    </div>
+  </div>
+
+  {% include "partials/pwd-modal.html" %}
+
+  <script src="{% static 'js/app.js' %}?v=16"></script>
+  <script src="{% static 'js/settings-users.js' %}?v=3"></script>
+</body>
+</html>

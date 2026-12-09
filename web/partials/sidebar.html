@@ -1,0 +1,50 @@
+<aside class="sidebar">
+  <nav class="side-nav" aria-label="主导航">
+    <a href="/" class="nav-item{% if active == 'home' %} active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"></path>
+      </svg>
+      <span>首页</span>
+    </a>
+
+    <div class="nav-group">
+      <div class="nav-group-title" role="button" tabindex="0" aria-expanded="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7c0-1.1.9-2 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path>
+        </svg>
+        <span>数据</span>
+        <svg class="group-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </div>
+      <div class="nav-sub">
+        <a href="/dataset" class="nav-sub-item{% if active == 'dataset' %} active{% endif %}">数据列表</a>
+        <a href="/upload" class="nav-sub-item{% if active == 'upload' %} active{% endif %}">上传</a>
+        <a href="/collect" class="nav-sub-item{% if active == 'collect' %} active{% endif %}">采集</a>
+        <a href="/label" class="nav-sub-item{% if active == 'label' %} active{% endif %}">标注</a>
+        <a href="javascript:void(0)" class="nav-sub-item disabled" title="待接入">质检</a>
+        <a href="/dicts" class="nav-sub-item{% if active == 'dicts' %} active{% endif %}">字典</a>
+        <!-- <a href="javascript:void(0)" class="nav-sub-item disabled" title="待接入">图表</a> -->
+        <a href="javascript:void(0)" class="nav-sub-item disabled" title="待接入">技能</a>
+        <a href="javascript:void(0)" class="nav-sub-item disabled" title="待接入">导出</a>
+      </div>
+    </div>
+
+    <div class="nav-group{% if active == 'settings' %} open{% endif %}">
+      <div class="nav-group-title" role="button" tabindex="0" aria-expanded="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87A1.7 1.7 0 0 0 4.6 14H4.5a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 6.14 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H11a1.7 1.7 0 0 0 1-1.55V4.5a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V12a1.7 1.7 0 0 0 1.56 1H21.5a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.57 1z"></path>
+        </svg>
+        <span>设置</span>
+        <svg class="group-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </div>
+      <div class="nav-sub">
+        <a href="/settings/projects" class="nav-sub-item{% if sub == 'projects' %} active{% endif %}">项目</a>
+        <a href="/settings/users" class="nav-sub-item{% if sub == 'users' %} active{% endif %}">用户</a>
+      </div>
+    </div>
+  </nav>
+</aside>

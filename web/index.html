@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据平台</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=22">
+</head>
+<body>
+  {% include "partials/topbar.html" %}
+
+  <div class="layout">
+    {% include "partials/sidebar.html" with active="home" %}
+
+    <main class="content">
+      <section class="stat-row" aria-label="数据概览">
+        <article class="stat-card">
+          <div class="stat-label">数据总数</div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-deco deco-teal"></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">数据时长</div>
+          <div class="stat-value" id="stat-duration">0</div>
+          <div class="stat-deco deco-blue"></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">标注总数</div>
+          <div class="stat-value" id="stat-labeled">0</div>
+          <div class="stat-deco deco-green"></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">标注时长</div>
+          <div class="stat-value" id="stat-label-duration">0</div>
+          <div class="stat-deco deco-orange"></div>
+        </article>
+      </section>
+
+      <section class="chart-row" aria-label="分布统计">
+        <article class="chart-card">
+          <div class="chart-head"><h3>项目数据分布</h3></div>
+          <div class="chart-box" id="chart-project-dist"></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>采集任务状态分布</h3></div>
+          <div class="chart-box" id="chart-collect-status"></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>标注状态分布</h3></div>
+          <div class="chart-box" id="chart-label-status"></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>数据质检结果</h3></div>
+          <div class="chart-box" id="chart-qc-result"></div>
+        </article>
+      </section>
+
+      <section class="chart-row line-row" aria-label="趋势统计">
+        <article class="chart-card">
+          <div class="chart-head"><h3>数据增长趋势</h3></div>
+          <div class="chart-box" id="chart-data-growth"></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>数据质检结果趋势</h3></div>
+          <div class="chart-box" id="chart-qc-trend"></div>
+        </article>
+      </section>
+
+      <section class="chart-row line-row" aria-label="标注趋势">
+        <article class="chart-card">
+          <div class="chart-head"><h3>标注增长趋势</h3></div>
+          <div class="chart-box" id="chart-label-growth"></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>标注质量趋势</h3></div>
+          <div class="chart-box" id="chart-label-quality"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  {% include "partials/pwd-modal.html" %}
+
+  <script src="{% static 'js/app.js' %}?v=16"></script>
+  <script src="{% static 'js/echarts.min.js' %}"></script>
+  <script src="{% static 'js/index.js' %}?v=5"></script>
+</body>
+</html>

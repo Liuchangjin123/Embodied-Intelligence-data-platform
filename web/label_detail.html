@@ -1,0 +1,173 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>标注数据 - 数据平台</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=19">
+  <link rel="stylesheet" href="{% static 'css/dataset.css' %}?v=14">
+  <link rel="stylesheet" href="{% static 'css/label.css' %}?v=26">
+</head>
+<body>
+  {% include "partials/topbar.html" %}
+
+  <div class="layout">
+    {% include "partials/sidebar.html" with active="label" %}
+
+    <main class="content">
+      <!-- 面包屑 -->
+      <nav class="detail-crumb">
+        <a class="crumb-back" href="/label" title="返回标注任务">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 19 3 12l7-7"></path><path d="M3 12h18"></path>
+          </svg>
+        </a>
+        <a class="crumb-link" href="/label">标注任务</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-link" id="crumb-project">--</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current" id="crumb-name">--</span>
+      </nav>
+
+      <div class="detail-body">
+        <!-- 左侧主区 -->
+        <div class="detail-main">
+          <div class="detail-tabs">
+            <button type="button" class="detail-tab active">标注数据</button>
+          </div>
+
+          <section class="panel table-panel">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="col-check"><input type="checkbox" id="check-all" aria-label="全选"></th>
+                    <th>数据</th>
+                    <th>标签</th>
+                    <th>内容时长</th>
+                    <th>标注时长</th>
+                    <th>标注数量</th>
+                    <th>检查结果</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="file-tbody">
+                  <tr class="empty-row">
+                    <td colspan="8">
+                      <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                          <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+                          <path d="M9 14h6"></path>
+                        </svg>
+                        <p>暂无数据</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="detail-foot">
+              <div class="foot-stats" id="foot-stats">共0条数据</div>
+              <div class="foot-actions">
+                <span class="foot-hint">请选择要操作的数据</span>
+                <button type="button" class="act-btn" data-act="clear" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg>
+                  清空标注
+                </button>
+                <button type="button" class="act-btn" data-act="detach" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.6"></path><path d="M20 5v6h-6"></path></svg>
+                  从任务中移除
+                </button>
+                <button type="button" class="act-btn danger" data-act="delete" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"></path></svg>
+                  删除数据
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 右侧任务卡 -->
+        <aside class="detail-side">
+          <div class="panel side-card">
+            <div class="side-cover pv-1" id="side-cover">
+              <img id="side-cover-img" alt="" onerror="this.style.display='none'">
+            </div>
+            <div class="side-head">
+              <span class="side-name" id="side-name">--</span>
+              <span class="side-progress-num" id="side-progress-num">0 / 0</span>
+            </div>
+            <div class="side-progress"><div class="bar" id="side-progress-bar"></div></div>
+
+            <div class="side-rows">
+              <div class="side-row"><span class="row-label">项目</span><span class="project-badge" id="side-project">--</span></div>
+              <div class="side-row"><span class="row-label">标注员</span><span class="row-value"><span class="user-mini"><span class="avatar" id="side-labeler-avatar">?</span><span id="side-labeler">--</span></span></span></div>
+              <div class="side-row"><span class="row-label">审核员</span><span class="row-value"><span class="user-mini"><span class="avatar" id="side-reviewer-avatar">?</span><span id="side-reviewer">--</span></span></span></div>
+            </div>
+
+            <div class="side-links">
+              <button type="button" class="side-link" id="side-edit">编辑任务
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"></path></svg>
+              </button>
+              <button type="button" class="side-link danger" id="side-delete">删除任务
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"></path></svg>
+              </button>
+              <div class="side-status-wrap">
+                <button type="button" class="side-link status" id="side-status">当前流程 <b id="side-status-text">待开始</b>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+                <div class="status-drop" id="status-drop" hidden></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- 编辑任务弹窗 -->
+  <div class="modal-mask" id="edit-task-modal" hidden>
+    <div class="modal-box edit-modal-box">
+      <div class="modal-head">
+        <h3>编辑任务</h3>
+        <button type="button" class="modal-x" id="edit-modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label>任务名称 <em>*</em></label>
+          <input type="text" id="edit-name" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label>项目</label>
+          <select id="edit-project"></select>
+        </div>
+        <div class="form-field">
+          <label>标注员</label>
+          <select id="edit-labeler"></select>
+        </div>
+        <div class="form-field">
+          <label>审核员</label>
+          <select id="edit-reviewer"></select>
+        </div>
+        <div class="form-field">
+          <label>标签</label>
+          <input type="text" id="edit-tags" placeholder="多个标签用逗号分隔" autocomplete="off">
+        </div>
+        <div class="field-err" id="edit-error" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-cancel" id="edit-cancel">取消</button>
+        <button type="button" class="btn-confirm" id="edit-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  {% include "partials/pwd-modal.html" %}
+
+  <script src="{% static 'js/app.js' %}?v=16"></script>
+  <script src="{% static 'js/label-detail.js' %}?v=32"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<div class="modal-mask" id="pwd-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pwd-modal-title">
+    <h2 class="modal-title" id="pwd-modal-title">更改密码</h2>
+
+    <div class="float-field">
+      <span class="float-label">帐号</span>
+      <input type="text" value="{{ user.email|default:user.username }}" readonly autocomplete="off">
+    </div>
+
+    <!-- 密码框默认为 text+readonly（避免浏览器把整页识别为登录表单弹出密码列表），打开弹窗时由 JS 切换 -->
+    <input type="text" class="modal-input pwd-input" id="pwd-current" placeholder="当前密码 *" autocomplete="off" readonly>
+
+    <div class="modal-divider"></div>
+
+    <input type="text" class="modal-input pwd-input" id="pwd-new" placeholder="新密码 *" autocomplete="off" readonly>
+    <input type="text" class="modal-input pwd-input" id="pwd-confirm" placeholder="再次输入新密码 *" autocomplete="off" readonly>
+
+    <label class="show-pwd">
+      <input type="checkbox" id="pwd-toggle">
+      <span>显示密码</span>
+    </label>
+
+    <p class="modal-error" id="pwd-error" role="alert"></p>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-outline" id="pwd-cancel">取消</button>
+      <button type="button" class="btn-primary" id="pwd-ok">确定</button>
+    </div>
+  </div>
+</div>

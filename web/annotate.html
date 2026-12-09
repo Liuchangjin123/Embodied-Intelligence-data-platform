@@ -1,0 +1,358 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据标注 - 数据平台</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=19">
+  <link rel="stylesheet" href="{% static 'css/dataset.css' %}?v=14">
+  <link rel="stylesheet" href="{% static 'css/preview.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/annotate.css' %}?v=6">
+</head>
+<body>
+  {% include "partials/topbar.html" %}
+
+  <div class="layout">
+    {% include "partials/sidebar.html" with active="label" %}
+
+    <main class="content workbench" id="annotate-root" data-task-id="{{ task_id }}" data-file-id="{{ file_id }}">
+      <div class="wb-toolbar">
+        <button type="button" class="tool-btn" id="btn-back" title="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 19 3 12l7-7"></path>
+            <path d="M3 12h18"></path>
+          </svg>
+        </button>
+        <div class="wb-title" id="wb-title">正在加载标注数据…</div>
+        <div class="episode-picker" id="episode-picker">
+          <label for="episode-select">Episode</label>
+          <select class="filter-select" id="episode-select"></select>
+        </div>
+
+        <!-- 数据切换控件：全部数据 + 上一条/下一条 -->
+        <div class="data-switch">
+          <div class="data-dropdown">
+            <button type="button" class="data-drop-btn" id="data-drop-btn">
+              <span id="data-current-name">全部数据</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+            <div class="data-drop-list" id="data-drop-list" hidden></div>
+          </div>
+          <button type="button" class="ctl-btn small" id="btn-prev-data" title="上一条数据">◀</button>
+          <span class="data-pos" id="data-pos">-- / --</span>
+          <button type="button" class="ctl-btn small" id="btn-next-data" title="下一条数据">▶</button>
+        </div>
+      </div>
+
+      <div class="wb-body">
+        <!-- 左栏：标注面板 -->
+        <aside class="ann-side">
+          <div class="panel ann-panel">
+
+            <!-- 标注信息 -->
+            <div class="ann-block">
+              <h3 class="ann-title">标注信息 <span class="req">*</span></h3>
+              <div class="ann-field">
+                <label>任务名称:</label>
+                <div class="field-wrap">
+                  <input type="text" id="task-name" placeholder="输入任务名称，如：拿起水杯放入微波炉" autocomplete="off">
+                  <button type="button" class="hist-btn" id="hist-task-name" title="历史记录">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                  </button>
+                  <div class="hist-list" id="hist-list-task-name" hidden></div>
+                </div>
+                <div class="field-err" id="err-task-name" hidden>任务名称不能为空</div>
+              </div>
+
+              <div class="ann-field">
+                <label>初始场景描述:</label>
+                <div class="field-wrap">
+                  <textarea id="init-scene" rows="3" placeholder="描述初始场景，如：微波炉是关闭的" autocomplete="off"></textarea>
+                  <button type="button" class="hist-btn" id="hist-init-scene" title="历史记录">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                  </button>
+                  <div class="hist-list" id="hist-list-init-scene" hidden></div>
+                </div>
+                <div class="field-err" id="err-init-scene" hidden>初始场景描述不能为空</div>
+              </div>
+            </div>
+
+            <!-- 快捷帧选择 -->
+            <div class="ann-block">
+              <h3 class="ann-title">快捷帧选择</h3>
+              <div class="quick-frames">
+                <div class="quick-row">
+                  <label>起始帧:</label>
+                  <input type="number" id="quick-start" min="0" step="1">
+                  <button type="button" class="btn-s-sm" id="btn-set-start">设置起始帧 (S)</button>
+                </div>
+                <div class="quick-row">
+                  <label>结束帧:</label>
+                  <input type="number" id="quick-end" min="0" step="1">
+                  <button type="button" class="btn-e-sm" id="btn-set-end">设置结束帧 (E)</button>
+                </div>
+                <button type="button" class="btn-add-seg" id="btn-add-segment">添加段落 (A)</button>
+              </div>
+            </div>
+
+            <!-- 标注内容 -->
+            <div class="ann-block">
+              <div class="ann-content-head">
+                <h3 class="ann-title">标注内容</h3>
+                <button type="button" class="btn-save" id="btn-save-ann">保存标注 (Ctrl+S)</button>
+              </div>
+              <div class="save-state" id="save-state"></div>
+
+              <div class="ann-del-row">
+                <button type="button" class="btn-del-cur" id="btn-del-cur">删除当前标注</button>
+                <button type="button" class="btn-del-all" id="btn-del-all">删除全部标注</button>
+              </div>
+
+              <h4 class="seg-list-title">段落列表:</h4>
+              <div class="seg-empty" id="seg-empty">请添加段落</div>
+              <div class="seg-list" id="segment-list"></div>
+            </div>
+
+          </div>
+        </aside>
+
+        <!-- 右侧主工作区（复用预览工作台） -->
+        <section class="wb-main">
+          <!-- 媒体区：多相机视频 + 播放控制 -->
+          <div id="media-view" class="wb-view" hidden>
+            <div class="wb-videos panel" id="video-grid"></div>
+
+            <div class="wb-controls panel">
+              <button type="button" class="ctl-btn" id="btn-play" title="播放/暂停（空格）">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+              </button>
+              <button type="button" class="ctl-btn" id="btn-prev-frame" title="后退5秒">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 20 9 12l10-8z"></path><path d="M5 19V5"></path>
+                </svg>
+              </button>
+              <button type="button" class="ctl-btn" id="btn-next-frame" title="前进5秒">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 4 15 12 5 20z"></path><path d="M19 5v14"></path>
+                </svg>
+              </button>
+              <button type="button" class="ctl-btn" id="btn-mute" title="静音/取消静音">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 5 6 9H3v6h3l5 4z"></path>
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+                  <path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+                </svg>
+              </button>
+              <input type="range" id="timeline" class="timeline" min="0" max="100" value="0" step="1">
+              <div class="ctl-info">
+                <span id="frame-pos">当前帧: -- / --</span>
+                <span id="time-pos">当前时间: --</span>
+              </div>
+              <select class="filter-select ctl-speed" id="speed-select">
+                <option value="0.25">0.25x</option>
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+              </select>
+            </div>
+
+            <!-- 时间轴标注条：分段轨道（拖拽创建） -->
+            <div class="panel ann-tracks">
+              <div class="track-row">
+                <span class="track-label">动作分段</span>
+                <div class="track-line" id="segment-track"></div>
+              </div>
+            </div>
+
+            <!-- 快捷键帮助 -->
+            <div class="panel kbd-help">
+              <div class="kbd-title">快捷键:</div>
+              <div class="kbd-grid">
+                <div><span class="kbd">空格</span> 播放/暂停</div>
+                <div><span class="kbd">←→</span> 逐帧前进</div>
+                <div><span class="kbd">S</span> 设置起始帧</div>
+                <div><span class="kbd">E</span> 设置结束帧</div>
+                <div><span class="kbd">A</span> 添加段落</div>
+                <div><span class="kbd">Ctrl+S</span> 保存</div>
+                <div><span class="kbd">↑↓</span> 上一个/下一个数据</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LeRobot 分析区 -->
+          <div id="lerobot-view" class="wb-view" hidden>
+            <div class="panel wb-analysis">
+              <div class="tab-head" id="tab-head">
+                <button type="button" class="tab-btn active" data-tab="state">State 曲线</button>
+                <button type="button" class="tab-btn" data-tab="action">Action 曲线</button>
+                <button type="button" class="tab-btn" data-tab="frame">当前帧</button>
+              </div>
+              <div class="tab-body">
+                <div class="tab-pane" data-tab-pane="state">
+                  <canvas id="state-canvas" height="150"></canvas>
+                  <div class="chart-legend" id="state-legend"></div>
+                </div>
+                <div class="tab-pane" data-tab-pane="action" hidden>
+                  <canvas id="action-canvas" height="150"></canvas>
+                  <div class="chart-legend" id="action-legend"></div>
+                </div>
+                <div class="tab-pane" data-tab-pane="frame" hidden>
+                  <div class="frame-tables">
+                    <div>
+                      <h4>State</h4>
+                      <table class="data-table" id="state-table"></table>
+                    </div>
+                    <div>
+                      <h4>Action</h4>
+                      <table class="data-table" id="action-table"></table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MCAP：文件结构 -->
+          <div id="mcap-view" class="wb-view" hidden>
+            <section class="panel">
+              <h3 class="panel-title">文件结构</h3>
+              <div class="mcap-summary" id="mcap-summary"></div>
+            </section>
+
+            <section class="panel">
+              <h3 class="panel-title">消息时间线</h3>
+              <canvas id="mcap-timeline" height="160"></canvas>
+            </section>
+            <section class="panel table-panel">
+              <h3 class="panel-title" style="padding:14px 16px 0">通道列表</h3>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Topic</th>
+                      <th>Schema</th>
+                      <th>Schema 编码</th>
+                      <th>消息编码</th>
+                      <th>消息数</th>
+                    </tr>
+                  </thead>
+                  <tbody id="channel-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+
+      <!-- 段落弹窗（添加/编辑段落） -->
+      <div class="modal-mask" id="seg-modal" hidden>
+        <div class="modal-box">
+          <div class="modal-head">
+            <h3 id="seg-modal-title">添加段落</h3>
+            <button type="button" class="modal-x" id="seg-modal-close">×</button>
+          </div>
+
+          <div class="modal-body">
+            <div class="seg-frame-row">
+              <div>
+                <label>起始帧:</label>
+                <input type="number" id="seg-start" min="0">
+              </div>
+              <div>
+                <label>结束帧:</label>
+                <input type="number" id="seg-end" min="0">
+              </div>
+            </div>
+
+            <div class="seg-skill-row">
+              <label>选择技能 (skill):</label>
+              <div class="field-wrap">
+                <select id="seg-skill">
+                  <option value="">选择技能...</option>
+                </select>
+                <button type="button" class="hist-btn" id="btn-skill-manager" title="技能管理">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87A1.7 1.7 0 0 0 4.6 14H4.5a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 6.14 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H11a1.7 1.7 0 0 0 1-1.55V4.5a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V12a1.7 1.7 0 0 0 1.56 1H21.5a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.57 1z"></path></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- 自定义技能输入 -->
+            <div class="custom-skill-row" id="custom-skill-row" hidden>
+              <input type="text" id="custom-skill-name" placeholder="输入自定义技能名称" autocomplete="off">
+            </div>
+
+            <!-- 对象 / 目标 / 工具（字典联动） -->
+            <div class="seg-skill-row">
+              <label>对象 (object) <span class="req">*</span>:</label>
+              <div class="field-wrap">
+                <select id="seg-object">
+                  <option value="">选择对象...</option>
+                </select>
+                <button type="button" class="hist-btn" id="btn-add-object" title="新建对象词条">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div class="custom-skill-row" id="custom-object-row" hidden>
+              <input type="text" id="custom-object-name" placeholder="输入新对象名称（如：杯子）" autocomplete="off">
+            </div>
+
+            <div class="seg-skill-row">
+              <label>目标 (target):</label>
+              <div class="field-wrap">
+                <select id="seg-target">
+                  <option value="">无目标</option>
+                </select>
+                <button type="button" class="hist-btn" id="btn-add-target" title="新建目标词条">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div class="custom-skill-row" id="custom-target-row" hidden>
+              <input type="text" id="custom-target-name" placeholder="输入新目标名称（如：桌子）" autocomplete="off">
+            </div>
+
+
+
+            <!-- 技能管理面板 -->
+            <div class="skill-manager" id="skill-manager" hidden>
+              <div class="skill-mgr-head">
+                <h4>技能管理</h4>
+                <button type="button" class="modal-x" id="skill-mgr-close">×</button>
+              </div>
+              <div class="skill-mgr-list" id="skill-mgr-list"></div>
+            </div>
+
+            <div class="seg-text-row">
+              <label>动作描述 (action_text):</label>
+              <div class="field-wrap">
+                <textarea id="seg-action-text" rows="4" placeholder="描述具体动作"></textarea>
+                <button type="button" class="hist-btn" id="hist-action-text" title="历史记录">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                </button>
+                <div class="hist-list" id="hist-list-action-text" hidden></div>
+              </div>
+              <div class="text-count"><span id="seg-text-count">0</span> / 500 字数</div>
+            </div>
+
+            <div class="field-err" id="seg-modal-error" hidden></div>
+          </div>
+
+          <div class="modal-foot">
+            <button type="button" class="btn-cancel" id="seg-cancel">取消</button>
+            <button type="button" class="btn-confirm" id="seg-confirm">添加段落</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  {% include "partials/pwd-modal.html" %}
+
+  <script src="{% static 'js/app.js' %}?v=16"></script>
+  <script src="{% static 'js/preview.js' %}?v=31"></script>
+  <script src="{% static 'js/annotate.js' %}?v=12"></script>
+</body>
+</html>

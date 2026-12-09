@@ -1,0 +1,408 @@
+/* ---------- 数据预览工作台 ---------- */
+
+.workbench {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--topbar-h));
+  padding: 10px 14px 12px;
+  overflow: hidden;
+}
+
+.wb-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.wb-title {
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-body {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  min-height: 0;
+}
+
+/* 工具栏 Episode 选择 */
+
+.episode-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.episode-picker label {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.episode-picker .filter-select {
+  width: 220px;
+}
+
+/* 主工作区 */
+
+.wb-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.wb-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 多相机视频并排 */
+
+.wb-videos {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+}
+
+/* 按视频路数动态排版 */
+.wb-videos.grid-1 {
+  grid-template-columns: minmax(260px, 720px);
+  justify-content: center;
+}
+
+.wb-videos.grid-2 {
+  grid-template-columns: repeat(2, minmax(260px, 1fr));
+}
+
+.wb-videos.grid-3 {
+  grid-template-columns: repeat(3, minmax(220px, 1fr));
+}
+
+.wb-videos.grid-4 {
+  grid-template-columns: repeat(2, minmax(260px, 1fr));
+}
+
+.wb-videos.grid-6 {
+  grid-template-columns: repeat(3, minmax(220px, 1fr));
+}
+
+.wb-videos.grid-many {
+  grid-template-columns: repeat(4, minmax(200px, 1fr));
+}
+
+.video-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.video-cell-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.video-cell-head .filter-select {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  font-size: 12px;
+}
+
+/* 标注数据只读展示 */
+
+.ann-readonly-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+
+.ro-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.ro-label {
+  flex: 0 0 64px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--faint);
+}
+
+.ro-subtasks {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.8;
+}
+
+.ro-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ro-chip {
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  background: #e3ecfd;
+  border-radius: 999px;
+}
+
+.ro-chip.seg {
+  color: #7c3aed;
+  background: #ede9fe;
+}
+
+.video-cell video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #0f172a;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.video-empty {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--faint);
+  font-size: 13px;
+  background: #f8fafd;
+  border-radius: 10px;
+}
+
+/* 播放控制条 */
+
+.wb-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+
+.ctl-btn {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ctl-btn:hover {
+  color: var(--primary);
+  border-color: #c7d6f5;
+}
+
+.ctl-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ctl-btn.playing {
+  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.timeline {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.ctl-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ctl-speed {
+  width: 76px;
+  height: 32px;
+  font-size: 12px;
+}
+
+/* 曲线 / 当前帧标签页 */
+
+.wb-analysis {
+  padding: 10px 14px 12px;
+}
+
+.tab-head {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab-btn {
+  padding: 7px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.tab-btn:hover {
+  color: var(--primary);
+}
+
+.tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.tab-pane canvas {
+  display: block;
+  width: 100%;
+  background: #fafbfe;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.chart-legend .legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chart-legend i {
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.frame-tables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.frame-tables h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.frame-tables .data-table {
+  display: block;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.frame-tables .data-table th,
+.frame-tables .data-table td {
+  padding: 5px 9px;
+}
+
+.frame-tables .value-cell {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* MCAP 结构 */
+
+.mcap-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  padding: 12px;
+}
+
+.mcap-card {
+  padding: 12px 14px;
+  background: #f8fafd;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.mcap-card .label {
+  display: block;
+  font-size: 11px;
+  color: var(--faint);
+  margin-bottom: 4px;
+}
+
+.mcap-card .value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-all;
+}
+
+#mcap-timeline {
+  display: block;
+  width: 100%;
+  background: #fafbfe;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* 响应式 */
+
+@media (max-width: 1100px) {
+  .wb-body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .wb-videos.grid-3,
+  .wb-videos.grid-6,
+  .wb-videos.grid-many {
+    grid-template-columns: repeat(2, minmax(240px, 1fr));
+  }
+
+  .frame-tables {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .wb-videos[class*="grid-"] {
+    grid-template-columns: 1fr;
+    justify-content: stretch;
+  }
+}

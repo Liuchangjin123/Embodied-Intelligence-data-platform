@@ -1,0 +1,250 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>采集任务 - 数据平台</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=19">
+  <link rel="stylesheet" href="{% static 'css/dataset.css' %}?v=14">
+  <link rel="stylesheet" href="{% static 'css/collect.css' %}?v=17">
+</head>
+<body>
+  {% include "partials/topbar.html" %}
+
+  <div class="layout">
+    {% include "partials/sidebar.html" with active="collect" %}
+
+    <main class="content">
+      <div class="sticky-head">
+      <section class="panel">
+        <div class="project-bar">
+          <span class="project-label">选择项目：</span>
+          <div class="project-tags" id="project-tags">
+            <button type="button" class="project-tag active" data-project="all">全部项目</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" class="filter-input" id="filter-title" name="task_keyword"
+                 placeholder="任务名称" autocomplete="off" readonly>
+          <select class="filter-select" id="filter-collector">
+            <option value="">采集员</option>
+          </select>
+          <select class="filter-select" id="filter-status">
+            <option value="">任务状态</option>
+            <option value="pending">待开始</option>
+            <option value="working">工作中</option>
+            <option value="to_check">待检查</option>
+            <option value="check_failed">检查不合格</option>
+            <option value="check_passed">检查合格</option>
+            <option value="submitted">提交数据</option>
+          </select>
+          <button type="button" class="btn-search" id="btn-search">
+            搜索
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="6.5"></circle>
+              <path d="m16 16 4.5 4.5"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn-link" id="btn-reset">重置
+            <svg class="mini-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 11a8 8 0 1 0-2.3 5.6"></path>
+              <path d="M20 5v6h-6"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn-create" id="btn-create">+ 创建采集任务</button>
+        </div>
+
+        <div class="status-tabs" id="status-tabs">
+          <button type="button" class="status-tab active" data-status="">全部任务 <span class="tab-count">0</span></button>
+          <button type="button" class="status-tab" data-status="pending">待开始 <span class="tab-count c-orange">0</span></button>
+          <button type="button" class="status-tab" data-status="working">工作中 <span class="tab-count c-blue">0</span></button>
+          <button type="button" class="status-tab" data-status="to_check">待检查 <span class="tab-count c-purple">0</span></button>
+          <button type="button" class="status-tab" data-status="check_failed">检查不合格 <span class="tab-count c-red">0</span></button>
+          <button type="button" class="status-tab" data-status="check_passed">检查合格 <span class="tab-count c-cyan">0</span></button>
+          <button type="button" class="status-tab" data-status="submitted">提交数据 <span class="tab-count c-green">0</span></button>
+        </div>
+      </section>
+      </div>
+
+      <section class="panel table-panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="col-taskname">任务名</th>
+                <th class="col-progress">数据进度</th>
+                <th>动作集</th>
+                <th>项目</th>
+                <th>采集员</th>
+                <th>创建时间</th>
+                <th>任务状态</th>
+              </tr>
+            </thead>
+            <tbody id="task-tbody">
+              <tr class="empty-row">
+                <td colspan="8">
+                  <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                      <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+                      <path d="M9 14h6"></path>
+                    </svg>
+                    <p>暂无采集任务</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="table-footer">
+        <div class="pager">
+          <label class="page-size">每页显示
+            <select id="page-size">
+              <option>20</option>
+              <option>50</option>
+              <option selected>100</option>
+            </select>
+          </label>
+          <span class="page-info" id="page-info">1–0 of 0</span>
+          <button type="button" class="pager-btn" id="page-prev" disabled aria-label="上一页">‹</button>
+          <button type="button" class="pager-btn" id="page-next" disabled aria-label="下一页">›</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 创建采集任务弹框 -->
+  <div class="modal-mask" id="task-modal" hidden>
+    <div class="modal task-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+      <div class="task-modal-head">
+        <h2 class="modal-title" id="task-modal-title">创建任务</h2>
+        <button type="button" class="modal-close" id="task-close" aria-label="关闭">&times;</button>
+      </div>
+
+      <div class="task-modal-body">
+        <div class="task-form-col">
+          <label class="task-field">
+            <span class="field-label">任务名 <em>*</em></span>
+            <input type="text" id="task-title" name="task_title"
+                   placeholder="任务名称不能为空" autocomplete="off" readonly>
+          </label>
+
+          <label class="task-field">
+            <span class="field-label">项目 <em>*</em></span>
+            <select class="filter-select" id="task-project">
+              <option value="">请选择项目</option>
+            </select>
+          </label>
+
+          <label class="task-field">
+            <span class="field-label">采集员</span>
+            <select class="filter-select" id="task-collector">
+              <option value="">请选择采集员</option>
+            </select>
+          </label>
+
+          <label class="task-field">
+            <span class="field-label">机器人设备</span>
+            <select class="filter-select" id="task-device">
+              <option value="">请选择机器人设备</option>
+            </select>
+          </label>
+
+          <label class="task-check">
+            <input type="checkbox" id="task-teleop">
+            <span>启用远程遥操作</span>
+          </label>
+
+          <div class="task-field-group">
+            <span class="field-label">采集要求</span>
+            <div class="req-row">
+              <label class="req-item">
+                <span class="req-label">采集数量 <em>*</em></span>
+                <span class="req-input">
+                  <input type="number" id="task-count" value="1" min="1" autocomplete="off">
+                  <span class="req-unit">条</span>
+                </span>
+              </label>
+              <label class="req-item">
+                <span class="req-label">平均时长 <em>*</em></span>
+                <span class="req-input">
+                  <input type="number" id="task-duration" value="60" min="1" autocomplete="off">
+                  <span class="req-unit">秒</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <label class="task-field">
+            <span class="field-label">任务备注</span>
+            <textarea id="task-note" rows="2" placeholder="任务备注" autocomplete="off"></textarea>
+          </label>
+        </div>
+
+        <div class="task-form-col">
+          <label class="task-field">
+            <input type="text" id="task-scene" placeholder="初始场景" autocomplete="off">
+          </label>
+
+          <div class="steps-panel">
+            <h3 class="steps-title">采集步骤</h3>
+            <div class="steps-hint">
+              <span class="step-badge">1</span>
+              <div>
+                <strong>开始采集</strong>
+                <p>可以设置任务的详细步骤，指导采集员按剧本采集数据</p>
+              </div>
+            </div>
+
+            <div class="step-list" id="step-list"></div>
+
+            <div class="step-form">
+              <select class="filter-select" id="step-action">
+                <option value="">采集动作</option>
+                <option value="从 (B) 捡起 (A)">从 (B) 捡起 (A)</option>
+                <option value="放置 (A) 到 (B)">放置 (A) 到 (B)</option>
+                <option value="移动 (A) 到 (B)">移动 (A) 到 (B)</option>
+                <option value="打开 (A)">打开 (A)</option>
+                <option value="关闭 (A)">关闭 (A)</option>
+                <option value="{A}{A}{A}">{A}{A}{A}</option>
+              </select>
+              <div class="step-row">
+                <select class="filter-select" id="step-object">
+                  <option value="">操作物体</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                </select>
+                <select class="filter-select" id="step-target">
+                  <option value="">操作目标</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                </select>
+              </div>
+              <input type="text" id="step-note" placeholder="备注" autocomplete="off">
+              <button type="button" class="btn-step-add" id="btn-step-add">+ 创建</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="modal-error" id="task-error" role="alert"></p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" id="task-cancel">取消</button>
+        <button type="button" class="btn-primary" id="task-ok">确定</button>
+      </div>
+    </div>
+  </div>
+
+  {% include "partials/pwd-modal.html" %}
+
+  <script src="{% static 'js/app.js' %}?v=16"></script>
+  <script src="{% static 'js/collect.js' %}?v=26"></script>
+</body>
+</html>

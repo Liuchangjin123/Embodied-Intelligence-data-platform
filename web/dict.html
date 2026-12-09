@@ -1,0 +1,121 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>字典管理 - 数据平台</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=22">
+  <link rel="stylesheet" href="{% static 'css/dataset.css' %}?v=16">
+  <link rel="stylesheet" href="{% static 'css/settings.css' %}?v=11">
+</head>
+<body>
+  {% include "partials/topbar.html" %}
+
+  <div class="layout">
+    {% include "partials/sidebar.html" with active="dicts" %}
+
+    <main class="content">
+      <div class="sticky-head">
+      <!-- 类型标签页（胶囊风格，与标注页一致） -->
+      <section class="panel">
+        <div class="project-bar">
+          <span class="project-label">字典类型：</span>
+          <div class="project-tags" id="cat-tabs">
+            <button type="button" class="project-tag active" data-cat="skill">技能 <span class="tab-count" id="cnt-skill">0</span></button>
+            <button type="button" class="project-tag" data-cat="object">对象 <span class="tab-count" id="cnt-object">0</span></button>
+            <button type="button" class="project-tag" data-cat="target">目标 <span class="tab-count" id="cnt-target">0</span></button>
+            <button type="button" class="project-tag" data-cat="note">备注词 <span class="tab-count" id="cnt-note">0</span></button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" class="filter-input" id="dict-search" placeholder="搜索名称 / 英文名" autocomplete="off">
+          <button type="button" class="btn-search" id="btn-dict-search">
+            搜索
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="6.5"></circle>
+              <path d="m16 16 4.5 4.5"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn-link" id="btn-dict-reset">重置
+            <svg class="mini-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 11a8 8 0 1 0-2.3 5.6"></path>
+              <path d="M20 5v6h-6"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn-search" id="btn-batch-delete" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"></path></svg>
+            批量删除
+          </button>
+          <button type="button" class="btn-search" id="btn-create-dict">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+            创建词条
+          </button>
+        </div>
+      </section>
+      </div>
+
+      <!-- 词条表格 -->
+      <section class="panel table-panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="col-check"><input type="checkbox" id="dict-check-all" aria-label="全选"></th>
+                <th>名称</th>
+                <th>英文名</th>
+                <th>描述</th>
+                <th>使用次数</th>
+                <th>创建人</th>
+                <th>创建时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="dict-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 创建/编辑词条弹窗 -->
+  <div class="modal-mask" id="dict-modal" hidden>
+    <div class="modal-box proj-modal-box">
+      <div class="modal-head">
+        <h3 id="dict-modal-title">创建词条</h3>
+        <button type="button" class="modal-x" id="dict-modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="user-form-row">
+          <label>名称 <em>*</em></label>
+          <input type="text" id="dict-value" placeholder="如：抓取 / Pick" autocomplete="off">
+        </div>
+        <div class="user-form-row">
+          <label>英文名</label>
+          <input type="text" id="dict-name-en" placeholder="如：Pick" autocomplete="off">
+        </div>
+        <div class="user-form-row">
+          <label>描述</label>
+          <input type="text" id="dict-desc" placeholder="词条说明（可选）" autocomplete="off">
+        </div>
+        <div class="user-form-row" id="dict-template-row">
+          <label>句式模板（技能）</label>
+          <input type="text" id="dict-template" placeholder="如：抓取{object} / 将{object}放置到{target}" autocomplete="off">
+          <div class="pin-desc">占位符 {object} 对象、{target} 目标；留空用默认句式</div>
+        </div>
+        <div class="field-err" id="dict-error" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-cancel" id="dict-cancel">取消</button>
+        <button type="button" class="btn-confirm" id="dict-save">创建</button>
+      </div>
+    </div>
+  </div>
+
+  {% include "partials/pwd-modal.html" %}
+
+  <script src="{% static 'js/app.js' %}?v=16"></script>
+  <script src="{% static 'js/dict.js' %}?v=6"></script>
+</body>
+</html>

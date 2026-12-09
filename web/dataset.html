@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据 - 数据平台</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=19">
+  <link rel="stylesheet" href="{% static 'css/dataset.css' %}?v=15">
+</head>
+<body>
+  {% include "partials/topbar.html" %}
+
+  <div class="layout">
+    {% include "partials/sidebar.html" with active="dataset" %}
+
+    <main class="content">
+      <div class="sticky-head">
+      <section class="panel">
+        <div class="project-bar">
+          <span class="project-label">选择项目：</span>
+          <div class="project-tags" id="project-tags">
+            <button type="button" class="project-tag active" data-project="all">全部项目</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" class="filter-input" id="filter-file" name="file_keyword"
+                 placeholder="数据名称" autocomplete="off" readonly>
+          <select class="filter-select" id="filter-robot">
+            <option value="">机器人</option>
+          </select>
+          <select class="filter-select" id="filter-label">
+            <option value="">选择标签</option>
+          </select>
+          <select class="filter-select" id="filter-qa">
+            <option value="">质检结果</option>
+            <option value="pass">质检通过</option>
+            <option value="fail">质检不通过</option>
+            <option value="none">无质检</option>
+          </select>
+          <button type="button" class="btn-search" id="btn-search">
+            搜索
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="6.5"></circle>
+              <path d="m16 16 4.5 4.5"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn-link" id="btn-reset">重置
+            <svg class="mini-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 11a8 8 0 1 0-2.3 5.6"></path>
+              <path d="M20 5v6h-6"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="state-filter">
+          <button type="button" class="state-tag green" data-state="assigned" data-group="assign">已分配</button>
+          <button type="button" class="state-tag red" data-state="unassigned" data-group="assign">未分配</button>
+          <button type="button" class="state-tag green" data-state="labeled" data-group="label">已标注</button>
+          <button type="button" class="state-tag orange" data-state="unlabeled" data-group="label">未标注</button>
+        </div>
+      </section>
+      </div>
+
+      <section class="panel table-panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="col-check"><input type="checkbox" id="check-all" aria-label="全选"></th>
+                <th class="col-name">文件名</th>
+                <th>文件</th>
+                <th>时长</th>
+                <th>项目</th>
+                <th>上传者</th>
+                <th>上传时间</th>
+                <th>采集任务</th>
+                <th>标注任务</th>
+                <th>标注</th>
+                <th>质检</th>
+              </tr>
+            </thead>
+            <tbody id="file-tbody">
+              <tr class="empty-row">
+                <td colspan="12">
+                  <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 7c0-1.1.9-2 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path>
+                      <path d="M9 13h6"></path>
+                    </svg>
+                    <p>暂无数据</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="table-footer">
+          <div class="pager">
+            <label class="page-size">每页显示
+              <select id="page-size">
+                <option>20</option>
+                <option>50</option>
+                <option selected>100</option>
+              </select>
+            </label>
+            <span class="page-info" id="page-info">1–0 of 0</span>
+            <button type="button" class="pager-btn" id="page-prev" disabled aria-label="上一页">‹</button>
+            <button type="button" class="pager-btn" id="page-next" disabled aria-label="下一页">›</button>
+            <span class="storage-info">存储空间 <b id="storage-value">--</b></span>
+          </div>
+
+          <div class="batch-actions">
+            <button type="button" class="act-btn" data-act="rename" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+              重命名
+            </button>
+            <button type="button" class="act-btn" data-act="stats" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>
+              统计
+            </button>
+            <button type="button" class="act-btn" data-act="label" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><circle cx="11" cy="11" r="2"></circle></svg>
+              标注
+            </button>
+            <button type="button" class="act-btn" data-act="tags" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 12 22l-9-9V4a1 1 0 0 1 1-1h8.6l7.9 7.9a2 2 0 0 1 0 2.5z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>
+              标签
+            </button>
+            <button type="button" class="act-btn" data-act="approve" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+              批量强制通过
+            </button>
+            <button type="button" class="act-btn" data-act="update" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.6"></path><path d="M20 5v6h-6"></path></svg>
+              更新
+            </button>
+            <button type="button" class="act-btn" data-act="delete" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"></path></svg>
+              删除
+            </button>
+            <button type="button" class="act-btn" data-act="import">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"></path><path d="m8 11 4 4 4-4"></path><path d="M5 19h14"></path></svg>
+              导入
+            </button>
+            <button type="button" class="act-btn" data-act="totop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V6"></path><path d="m6 12 6-6 6 6"></path></svg>
+              回到顶部
+            </button>
+          </div>
+      </div>
+    </main>
+  </div>
+
+  {% include "partials/pwd-modal.html" %}
+
+  <script src="{% static 'js/app.js' %}?v=16"></script>
+  <script src="{% static 'js/dataset.js' %}?v=21"></script>
+</body>
+</html>

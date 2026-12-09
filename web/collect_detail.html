@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>采集任务数据 - 数据平台</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=19">
+  <link rel="stylesheet" href="{% static 'css/dataset.css' %}?v=16">
+  <link rel="stylesheet" href="{% static 'css/collect.css' %}?v=17">
+</head>
+<body>
+  {% include "partials/topbar.html" %}
+
+  <div class="layout">
+    {% include "partials/sidebar.html" with active="collect" %}
+
+    <main class="content">
+      <!-- 面包屑 -->
+      <div class="detail-crumb">
+        <a class="crumb-back" href="/collect" title="返回采集任务">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 19 3 12l7-7"></path><path d="M3 12h18"></path></svg>
+        </a>
+        <a class="crumb-link" href="/collect">采集任务</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current" id="cd-name">加载中…</span>
+        <span class="task-status" id="cd-status"></span>
+      </div>
+
+      <!-- 任务信息 -->
+      <section class="panel cd-info">
+        <div class="cd-info-row"><span class="row-label">项目</span><span id="cd-project">--</span></div>
+        <div class="cd-info-row"><span class="row-label">采集员</span><span id="cd-collector">--</span></div>
+        <div class="cd-info-row"><span class="row-label">数据进度</span><span id="cd-progress">0 / 0</span></div>
+        <div class="cd-info-row"><span class="row-label">检查结果</span><span id="cd-check-stat">合格 0 / 不合格 0 / 未检查 0</span></div>
+      </section>
+
+      <!-- 数据表格 -->
+      <section class="panel table-panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>数据名</th>
+                <th>类型</th>
+                <th>时长</th>
+                <th>大小</th>
+                <th>上传时间</th>
+                <th>检查结果</th>
+                <th>不合格原因</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="cd-tbody"></tbody>
+          </table>
+        </div>
+        <div class="detail-foot">
+          <div class="foot-stats" id="cd-foot-stat"></div>
+          <div class="foot-actions">
+            <button type="button" class="btn-confirm" id="btn-submit" hidden>提交数据</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 不合格原因弹窗 -->
+  <div class="modal-mask" id="reason-modal" hidden>
+    <div class="modal-box" style="max-width:420px">
+      <div class="modal-head">
+        <h3>检查不合格原因</h3>
+        <button type="button" class="modal-x" id="reason-close">×</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="reason-text" rows="4" placeholder="请说明不合格原因（必填），供采集员查看处理" style="width:100%;box-sizing:border-box"></textarea>
+        <div class="field-err" id="reason-error" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-cancel" id="reason-cancel">取消</button>
+        <button type="button" class="btn-confirm" id="reason-save">确认不合格</button>
+      </div>
+    </div>
+  </div>
+
+  {% include "partials/pwd-modal.html" %}
+
+  <script src="{% static 'js/app.js' %}?v=16"></script>
+  <script>
+    window.COLLECT_TASK_ID = {{ task_id }};
+  </script>
+  <script src="{% static 'js/collect-detail.js' %}?v=3"></script>
+</body>
+</html>

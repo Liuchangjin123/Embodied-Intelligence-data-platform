@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Django 运行时
+db.sqlite3
+media/
+server.log
+*.log
+
+# 会话/临时
+cookies.txt
+ck*.txt
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

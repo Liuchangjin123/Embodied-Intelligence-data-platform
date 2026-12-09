@@ -1,0 +1,154 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据预览 - 数据平台</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=19">
+  <link rel="stylesheet" href="{% static 'css/dataset.css' %}?v=14">
+  <link rel="stylesheet" href="{% static 'css/preview.css' %}?v=7">
+</head>
+<body>
+  {% include "partials/topbar.html" %}
+
+  <div class="layout">
+    {% include "partials/sidebar.html" with active="dataset" %}
+
+    <main class="content workbench" id="preview-root" data-file-id="{{ file_id }}">
+      <div class="wb-toolbar">
+        <button type="button" class="tool-btn" id="btn-back" title="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 19 3 12l7-7"></path>
+            <path d="M3 12h18"></path>
+          </svg>
+        </button>
+        <div class="wb-title" id="wb-title">正在加载预览数据…</div>
+        <div class="episode-picker" id="episode-picker">
+          <label for="episode-select">Episode</label>
+          <select class="filter-select" id="episode-select"></select>
+        </div>
+      </div>
+
+      <div class="wb-body">
+        <!-- 主工作区 -->
+        <section class="wb-main">
+          <!-- 媒体区：多相机视频 + 播放控制（LeRobot / MCAP 共用） -->
+          <div id="media-view" class="wb-view" hidden>
+            <div class="wb-videos panel" id="video-grid"></div>
+
+            <div class="wb-controls panel">
+              <button type="button" class="ctl-btn" id="btn-play" title="播放/暂停（空格）">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+              </button>
+              <button type="button" class="ctl-btn" id="btn-prev-frame" title="上一帧（←）">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 20 9 12l10-8z"></path><path d="M5 19V5"></path>
+                </svg>
+              </button>
+              <button type="button" class="ctl-btn" id="btn-next-frame" title="下一帧（→）">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 4 15 12 5 20z"></path><path d="M19 5v14"></path>
+                </svg>
+              </button>
+              <button type="button" class="ctl-btn" id="btn-mute" title="静音/取消静音">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 5 6 9H3v6h3l5 4z"></path>
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+                  <path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+                </svg>
+              </button>
+              <input type="range" id="timeline" class="timeline" min="0" max="100" value="0" step="1">
+              <div class="ctl-info">
+                <span id="frame-pos">帧 -- / --</span>
+                <span id="time-pos">--</span>
+              </div>
+              <select class="filter-select ctl-speed" id="speed-select">
+                <option value="0.25">0.25x</option>
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+              </select>
+            </div>
+
+            <!-- 标注数据（只读展示） -->
+            <div class="panel ann-readonly" id="ann-readonly" hidden>
+              <h3 class="panel-title">标注数据（只读）</h3>
+              <div class="ann-readonly-body" id="ann-readonly-body"></div>
+            </div>
+          </div>
+
+          <!-- LeRobot 分析区 -->
+          <div id="lerobot-view" class="wb-view" hidden>
+            <div class="panel wb-analysis">
+              <div class="tab-head" id="tab-head">
+                <button type="button" class="tab-btn active" data-tab="state">State 曲线</button>
+                <button type="button" class="tab-btn" data-tab="action">Action 曲线</button>
+                <button type="button" class="tab-btn" data-tab="frame">当前帧</button>
+              </div>
+              <div class="tab-body">
+                <div class="tab-pane" data-tab-pane="state">
+                  <canvas id="state-canvas" height="150"></canvas>
+                  <div class="chart-legend" id="state-legend"></div>
+                </div>
+                <div class="tab-pane" data-tab-pane="action" hidden>
+                  <canvas id="action-canvas" height="150"></canvas>
+                  <div class="chart-legend" id="action-legend"></div>
+                </div>
+                <div class="tab-pane" data-tab-pane="frame" hidden>
+                  <div class="frame-tables">
+                    <div>
+                      <h4>State</h4>
+                      <table class="data-table" id="state-table"></table>
+                    </div>
+                    <div>
+                      <h4>Action</h4>
+                      <table class="data-table" id="action-table"></table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MCAP：文件结构 -->
+          <div id="mcap-view" class="wb-view" hidden>
+            <section class="panel">
+              <h3 class="panel-title">文件结构</h3>
+              <div class="mcap-summary" id="mcap-summary"></div>
+            </section>
+
+            <section class="panel">
+              <h3 class="panel-title">消息时间线</h3>
+              <canvas id="mcap-timeline" height="160"></canvas>
+            </section>
+            <section class="panel table-panel">
+              <h3 class="panel-title" style="padding:14px 16px 0">通道列表</h3>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Topic</th>
+                      <th>Schema</th>
+                      <th>Schema 编码</th>
+                      <th>消息编码</th>
+                      <th>消息数</th>
+                    </tr>
+                  </thead>
+                  <tbody id="channel-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  {% include "partials/pwd-modal.html" %}
+
+  <script src="{% static 'js/app.js' %}?v=16"></script>
+  <script src="{% static 'js/preview.js' %}?v=31"></script>
+</body>
+</html>
